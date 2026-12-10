@@ -1,10 +1,38 @@
 [
   {
+    "company": "Globant",
+    "title": "globant logo",
+    "link": "https://career.globant.com/",
+    "date_found": "2026-12-10",
+    "is_new": true
+  },
+  {
+    "company": "Globant",
+    "title": "LOG IN",
+    "link": "https://career.globant.com/auth/login",
+    "date_found": "2026-12-10",
+    "is_new": true
+  },
+  {
+    "company": "Globant",
+    "title": "Recent jobRecent job searches",
+    "link": "https://career.globant.com/recent-job-searches",
+    "date_found": "2026-12-10",
+    "is_new": true
+  },
+  {
+    "company": "Globant",
+    "title": "My activityMy activity",
+    "link": "https://career.globant.com/my-activity",
+    "date_found": "2026-12-10",
+    "is_new": true
+  },
+  {
     "company": "GDT",
     "title": "Cloud Transformation Architect",
     "link": "https://gdt.wd1.myworkdayjobs.com/job/Remote-Texas/Cloud-Transformation-Architect_R-101932",
     "date_found": "2026-12-07",
-    "is_new": true
+    "is_new": false
   },
   {
     "company": "GDT",
