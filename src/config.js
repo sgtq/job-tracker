@@ -7,6 +7,11 @@ module.exports = {
             type: "workday",
             apiUrl: "https://gdt.wd1.myworkdayjobs.com/wday/cxs/gdt/GDT_Careers/jobs",
         },
+        {
+            company: "Globant",
+            type: "html",
+            url: "https://career.globant.com/",
+        },
     ],
     keywords: [
         "engineer",
