@@ -17,6 +17,20 @@ There are no tests or linter.
 - `public/`: frontend in plain ES modules, with no build step
 - `.github/workflows/scrape.yml`: scrapes and deploys on pushes to `main`, every two days, and from the site's Sync button
 
+## Where new files go
+
+- `docs/` is for planning notes, drafts, and assets, not for code.
+- Unit tests go next to the source file they cover, for example `scraper.test.js` beside `scraper.js`.
+- Scraper code goes in `src/`. New target sites and keywords go in `src/config.js`, not in the scraper.
+- In `public/js/`, `app.js` holds rendering and event handling, network requests go in `api.js`, and `localStorage` access goes in `storage.js`. `app.js` doesn't use `storage.js` yet, and the two use different keys.
+- Everything in `public/` is published with the site, so keep notes and private data out of it.
+
+## Styling
+
+- All styles go in `public/css/styles.css`. It is plain CSS with no framework or build step. Don't add inline `style` attributes.
+- Use the variables in `:root` for colors and corner radius, and reuse existing classes such as `btn-primary` before adding new ones.
+- The `*` reset clears all margins and padding, so new elements must set their own spacing.
+
 ## Tickets and PRs
 
 - Tickets are GitHub issues in this repo, tracked on the Job Tracker project. Titles are a short summary with no prefix.
