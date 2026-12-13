@@ -36,6 +36,7 @@ There are no tests or linter.
 - Tickets are GitHub issues in this repo, tracked on the Job Tracker project. Titles are a short summary with no prefix.
 - PR titles use `<type>: <summary> (#<issue>)`, for example `feat: move saves out of app (#8)`. Types are the same as for branches.
 - The PR body has `Closes #<issue>`.
+- Before creating a PR, show the full draft (title and body) in chat and wait for approval.
 
 ## Branches
 
