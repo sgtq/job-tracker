@@ -1,0 +1,86 @@
+[
+  {
+    "company": "Globant",
+    "title": "globant logo",
+    "link": "https://career.globant.com/",
+    "date_found": "2026-12-10",
+    "is_new": true
+  },
+  {
+    "company": "Globant",
+    "title": "LOG IN",
+    "link": "https://career.globant.com/auth/login",
+    "date_found": "2026-12-10",
+    "is_new": true
+  },
+  {
+    "company": "Globant",
+    "title": "Recent jobRecent job searches",
+    "link": "https://career.globant.com/recent-job-searches",
+    "date_found": "2026-12-10",
+    "is_new": true
+  },
+  {
+    "company": "Globant",
+    "title": "My activityMy activity",
+    "link": "https://career.globant.com/my-activity",
+    "date_found": "2026-12-10",
+    "is_new": true
+  },
+  {
+    "company": "GDT",
+    "title": "Cloud Transformation Architect",
+    "link": "https://gdt.wd1.myworkdayjobs.com/job/Remote-Texas/Cloud-Transformation-Architect_R-101932",
+    "date_found": "2026-12-07",
+    "is_new": false
+  },
+  {
+    "company": "GDT",
+    "title": "Sr Lifecycle Services Operations Manager",
+    "link": "https://gdt.wd1.myworkdayjobs.com/job/Remote-Massachusetts/Sr-Lifecycle-Services-Operations-Manager_R-101926",
+    "date_found": "2026-11-25",
+    "is_new": false
+  },
+  {
+    "company": "GDT",
+    "title": "Principal Architect",
+    "link": "https://gdt.wd1.myworkdayjobs.com/job/Remote-California/Principal-Architect_R-101899",
+    "date_found": "2026-11-13",
+    "is_new": false
+  },
+  {
+    "company": "GDT",
+    "title": "Account Manager",
+    "link": "https://gdt.wd1.myworkdayjobs.com/job/Remote-Texas/Account-Manager_R-101931",
+    "date_found": "2026-11-13",
+    "is_new": false
+  },
+  {
+    "company": "GDT",
+    "title": "Sr Lifecycle Services Operations Manager",
+    "link": "https://gdt.wd1.myworkdayjobs.com/job/Remote-North-Carolina/Sr-Lifecycle-Services-Operations-Manager_R-101926",
+    "date_found": "2026-11-13",
+    "is_new": false
+  },
+  {
+    "company": "GDT",
+    "title": "Account Manager",
+    "link": "https://gdt.wd1.myworkdayjobs.com/job/Remote-Arizona/Account-Manager_R-101912",
+    "date_found": "2026-11-13",
+    "is_new": false
+  },
+  {
+    "company": "GDT",
+    "title": "Solutions Architect - Security",
+    "link": "https://gdt.wd1.myworkdayjobs.com/job/Remote-Texas/Solutions-Architect---Security_R-101909",
+    "date_found": "2026-11-13",
+    "is_new": false
+  },
+  {
+    "company": "GDT",
+    "title": "Account Manager",
+    "link": "https://gdt.wd1.myworkdayjobs.com/job/Account-Manager_R-101894",
+    "date_found": "2026-11-13",
+    "is_new": false
+  }
+]
