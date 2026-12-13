@@ -44,6 +44,12 @@ Before starting a ticket, check whether it is a parent (it has sub-issues) or a 
 - A sub-issue's PR targets its parent's branch, never `develop`, and is merged into it.
 - The parent branch is finished by its own PR into `develop`, opened once all its sub-issues are merged into it. That PR carries all of them, so its body has `Closes #<parent>` and a `Closes #<sub-issue>` line for every sub-issue.
 
+## Documentation
+
+- Keep `README.md` in step with the code. When a change alters behavior, access rules, setup steps, environment variables, or workflows, update it in the same commit.
+- Remove or reword statements the change makes false, such as "there is no X" or "only admins can Y".
+- Keep Spanish copies in step too. When a README, user manual, or runbook has a Spanish (es-419) copy, update that copy in the same commit as the English change.
+
 ## Comments
 
 - Comment only where it is needed. If the code is already clear, add nothing.
