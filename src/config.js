@@ -9,8 +9,8 @@ module.exports = {
         },
         {
             company: "Globant",
-            type: "html",
-            url: "https://career.globant.com/",
+            type: "globant",
+            apiUrl: "https://career.globant.com/api/sap/job-requisition-v1",
         },
     ],
     keywords: [
