@@ -13,7 +13,7 @@ There are no tests or linter.
 ## Layout
 
 - `src/config.js`: target sites and title keywords
-- `src/scraper.js`: scraper, with one function per target type (`workday`, `html`)
+- `src/scraper.js`: scraper, with one function per target type (`workday`, `globant`, `html`)
 - `public/`: frontend in plain ES modules, with no build step
 - `.claude/skills/`: skills for tickets, PRs, and releases
 - `.github/workflows/scrape.yml`: scrapes and deploys on pushes to `main`, every two days, and from the site's Sync
