@@ -82,10 +82,78 @@ async function scrapeHtmlSite(target, existingLinks, newJobsFound) {
 }
 
 /**
+ * Builds the address that Workday job paths go after, from a jobs API URL shaped like
+ * https://<host>/wday/cxs/<tenant>/<site>/jobs. Without the site name, Workday answers job links with "not found".
+ * @returns {string} For example "https://gdt.wd1.myworkdayjobs.com/GDT_Careers".
+ */
+function workdaySiteUrl(apiUrl) {
+    const { origin, pathname } = new URL(apiUrl);
+    const match = pathname.match(/^\/wday\/cxs\/[^/]+\/([^/]+)\/jobs\/?$/);
+    if (!match) throw new Error(`Workday apiUrl must end in /wday/cxs/<tenant>/<site>/jobs: ${apiUrl}`);
+    return `${origin}/${match[1]}`;
+}
+
+/**
+ * Adds the site name to saved Workday links that lack it. The scraper knows jobs by their link, so fixing the saved
+ * links keeps their date_found and stops the same jobs from being added again.
+ * When several Workday targets share an origin, an old link could belong to any of them, so it is left alone.
+ * @returns {{ jobs: object[], fixed: number, removed: number }} The jobs with fixed links and no duplicate links,
+ *     how many links were fixed, and how many duplicates were dropped.
+ */
+function fixWorkdayLinks(jobs, targets) {
+    const siteUrlsByOrigin = new Map();
+    for (const target of targets) {
+        if (target.type !== "workday") continue;
+        let siteUrl;
+        try {
+            siteUrl = workdaySiteUrl(target.apiUrl);
+        } catch {
+            continue; // scrapeWorkdaySite reports the bad apiUrl.
+        }
+        const { origin } = new URL(siteUrl);
+        if (!siteUrlsByOrigin.has(origin)) siteUrlsByOrigin.set(origin, new Set());
+        siteUrlsByOrigin.get(origin).add(siteUrl);
+    }
+
+    let fixed = 0;
+    const skippedOrigins = new Set();
+    const fixedJobs = jobs.map((job) => {
+        if (typeof job.link !== "string") return job;
+        for (const [origin, siteUrls] of siteUrlsByOrigin) {
+            if (!job.link.startsWith(`${origin}/job/`)) continue;
+            if (siteUrls.size > 1) {
+                skippedOrigins.add(origin);
+                return job;
+            }
+            fixed++;
+            return { ...job, link: `${[...siteUrls][0]}${job.link.slice(origin.length)}` };
+        }
+        return job;
+    });
+
+    for (const origin of skippedOrigins) {
+        console.warn(`Left old Workday links from ${origin} as they are: several targets use that origin.`);
+    }
+
+    // Keeps the earliest date_found when two jobs end up with the same link.
+    const keptByLink = new Map();
+    for (const job of fixedJobs) {
+        if (typeof job.link !== "string") continue;
+        const kept = keptByLink.get(job.link);
+        if (!kept || (job.date_found || "9999") < (kept.date_found || "9999")) keptByLink.set(job.link, job);
+    }
+    const uniqueJobs = fixedJobs.filter((job) => typeof job.link !== "string" || keptByLink.get(job.link) === job);
+
+    return { jobs: uniqueJobs, fixed, removed: fixedJobs.length - uniqueJobs.length };
+}
+
+/**
  * Reads the first page of a Workday jobs API.
  * @returns {Promise<void>}
  */
 async function scrapeWorkdaySite(target, existingLinks, newJobsFound) {
+    // Before the request, so a bad apiUrl fails without calling the site.
+    const siteUrl = workdaySiteUrl(target.apiUrl);
     const headers = {
         "User-Agent": USER_AGENT,
         "Content-Type": "application/json",
@@ -103,11 +171,10 @@ async function scrapeWorkdaySite(target, existingLinks, newJobsFound) {
     const jobPostings = response.data.jobPostings || [];
     console.log(`Found ${jobPostings.length} postings from Workday.`);
 
-    const urlObj = new URL(target.apiUrl);
-    const baseUrl = `${urlObj.protocol}//${urlObj.host}`;
-
     for (const job of jobPostings) {
-        addJobIfNew(target, job.title, `${baseUrl}${job.externalPath}`, existingLinks, newJobsFound);
+        if (typeof job.title !== "string" || typeof job.externalPath !== "string") continue;
+        if (!job.externalPath.startsWith("/")) continue;
+        addJobIfNew(target, job.title, `${siteUrl}${job.externalPath}`, existingLinks, newJobsFound);
     }
 }
 
@@ -150,12 +217,15 @@ async function scrapeGlobantSite(target, existingLinks, newJobsFound) {
 }
 
 /**
- * Scrapes every target and saves the new jobs in front of the saved ones.
+ * Fixes saved Workday links, scrapes every target, and saves the new jobs in front of the saved ones.
  * @returns {Promise<void>}
  */
 async function runScraper() {
     const targets = getTargets();
-    const existingJobs = loadExistingJobs();
+    const { jobs: existingJobs, fixed, removed } = fixWorkdayLinks(loadExistingJobs(), targets);
+    if (fixed > 0 || removed > 0) {
+        console.log(`Fixed ${fixed} saved Workday links and removed ${removed} duplicate jobs.`);
+    }
     const existingLinks = new Set(existingJobs.map((job) => job.link));
     const newJobsFound = [];
 
@@ -178,14 +248,19 @@ async function runScraper() {
 
     if (newJobsFound.length > 0) {
         existingJobs.forEach((job) => (job.is_new = false));
-        const updatedJobs = [...newJobsFound, ...existingJobs];
-
-        fs.mkdirSync(path.dirname(resolvedDataPath), { recursive: true });
-        fs.writeFileSync(resolvedDataPath, JSON.stringify(updatedJobs, null, 2), "utf-8");
         console.log(`Success: Added ${newJobsFound.length} new jobs.`);
     } else {
         console.log("No new jobs found across targets.");
     }
+
+    if (newJobsFound.length > 0 || fixed > 0 || removed > 0) {
+        const updatedJobs = [...newJobsFound, ...existingJobs];
+        fs.mkdirSync(path.dirname(resolvedDataPath), { recursive: true });
+        fs.writeFileSync(resolvedDataPath, JSON.stringify(updatedJobs, null, 2), "utf-8");
+    }
 }
 
-runScraper();
+// Only scrapes when run as a script, so the helpers can be loaded on their own.
+if (require.main === module) runScraper();
+
+module.exports = { workdaySiteUrl, fixWorkdayLinks };
