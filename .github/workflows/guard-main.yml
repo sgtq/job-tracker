@@ -1,0 +1,24 @@
+name: Guard main
+
+on:
+  pull_request:
+    branches:
+      - main
+
+permissions: {}
+
+jobs:
+  # Required by the "Protect main" ruleset: renaming this job blocks every PR to main.
+  from-develop:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require develop as the source branch
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+        # The repo is compared too, because a fork can also have a branch called develop.
+        run: |
+          if [ "$HEAD_REF" != "develop" ] || [ "$HEAD_REPO" != "$GITHUB_REPOSITORY" ]; then
+            echo "::error::main only accepts pull requests from develop (got $HEAD_REPO:$HEAD_REF)"
+            exit 1
+          fi
