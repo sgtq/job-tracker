@@ -17,16 +17,32 @@ There are no tests or linter.
 - `public/`: frontend in plain ES modules, with no build step
 - `.github/workflows/scrape.yml`: scrapes and deploys on pushes to `main`, every two days, and from the site's Sync button
 
+## Tickets and PRs
+
+- Tickets are GitHub issues in this repo, tracked on the Job Tracker project. Titles are a short summary with no prefix.
+- PR titles use `<type>: <summary> (#<issue>)`, for example `feat: move saves out of app (#8)`. Types are the same as for branches.
+- The PR body has `Closes #<issue>`.
+
 ## Branches
 
 - `main` is production. It only accepts PRs from `develop`, and every merge deploys.
 - `develop` is for testing. Ticket branches start from it and their PRs go back into it.
 - Each ticket gets its own branch, created from the up-to-date `develop`.
 - Name it `<type>/<short-name>`: the change type (`feat`, `fix`, `test`, `docs`, `refactor`), then a few hyphenated words, for example `feat/move-saves-out-of-app`.
-- If the ticket has an `app:*` label, put it first without the prefix: `<app>/<type>/<short-name>`.
 - Create it with `gh issue develop <issue> --name <branch> --base develop` so it links to the issue.
 - Merge `develop` into `main` with a merge commit, because squashing makes the two branches diverge.
+- The PR from `develop` into `main` repeats the `Closes #<issue>` line of every issue it carries, sub-issues included, because GitHub only closes issues from PRs into the default branch.
 - `jobs-data` holds the live `jobs.json`, written by the workflow. Never merge it. The copy in `public/` is only for local use.
+
+## Parent issues and sub-issues
+
+Before starting a ticket, check whether it is a parent (it has sub-issues) or a sub-issue (it has a parent).
+
+- A parent gets its own feature branch from the up-to-date `develop`, named and linked as in "Branches".
+- A sub-issue gets its branch from its parent's branch, not from `develop`: `gh issue develop <issue> --name <branch> --base <parent branch>`. If the parent has no branch yet, create it first.
+- For a sub-issue that is also a parent, the base is its own parent's branch, and its children branch from it.
+- A sub-issue's PR targets its parent's branch, never `develop`, and is merged into it.
+- The parent branch is finished by its own PR into `develop`, opened once all its sub-issues are merged into it. That PR carries all of them, so its body has `Closes #<parent>` and a `Closes #<sub-issue>` line for every sub-issue.
 
 ## Comments
 
