@@ -1,57 +1,197 @@
 [
   {
+    "company": "Luxoft",
+    "title": "System Senior Analyst",
+    "link": "https://career.luxoft.com/jobs/system-senior-analyst-31052",
+    "date_found": "2026-12-28",
+    "is_new": true
+  },
+  {
+    "company": "Luxoft",
+    "title": "Senior Project/Program Manager",
+    "link": "https://career.luxoft.com/jobs/senior-projectprogram-manager-31038",
+    "date_found": "2026-12-28",
+    "is_new": true
+  },
+  {
+    "company": "Luxoft",
+    "title": "CLM Fenergo Architect",
+    "link": "https://career.luxoft.com/jobs/clm-fenergo-architect-31018",
+    "date_found": "2026-12-28",
+    "is_new": true
+  },
+  {
+    "company": "Luxoft",
+    "title": "Murex Senior CICD/Environment Management Specialist",
+    "link": "https://career.luxoft.com/jobs/murex-senior-cicdenvironment-management-specialist-30951",
+    "date_found": "2026-12-28",
+    "is_new": true
+  },
+  {
+    "company": "Luxoft",
+    "title": "Murex Senior CICD/Environment Management Specialist",
+    "link": "https://career.luxoft.com/jobs/murex-senior-cicdenvironment-management-specialist-30950",
+    "date_found": "2026-12-28",
+    "is_new": true
+  },
+  {
+    "company": "Luxoft",
+    "title": "Murex Senior CICD/Environment Management Specialist",
+    "link": "https://career.luxoft.com/jobs/murex-senior-cicdenvironment-management-specialist-30949",
+    "date_found": "2026-12-28",
+    "is_new": true
+  },
+  {
+    "company": "Luxoft",
+    "title": "Murex Senior CICD/Environment Management Specialist",
+    "link": "https://career.luxoft.com/jobs/murex-senior-cicdenvironment-management-specialist-30948",
+    "date_found": "2026-12-28",
+    "is_new": true
+  },
+  {
+    "company": "Luxoft",
+    "title": "Senior Fullstack Engineer",
+    "link": "https://career.luxoft.com/jobs/senior-fullstack-engineer-30737",
+    "date_found": "2026-12-28",
+    "is_new": true
+  },
+  {
+    "company": "Luxoft",
+    "title": "Senior DevOps/SRE Engineer",
+    "link": "https://career.luxoft.com/jobs/senior-devopssre-engineer-30728",
+    "date_found": "2026-12-28",
+    "is_new": true
+  },
+  {
+    "company": "Luxoft",
+    "title": "Regular Test Automation Engineer",
+    "link": "https://career.luxoft.com/jobs/regular-test-automation-engineer-30676",
+    "date_found": "2026-12-28",
+    "is_new": true
+  },
+  {
+    "company": "Luxoft",
+    "title": "Android Automotive Developer",
+    "link": "https://career.luxoft.com/jobs/android-automotive-developer-30326",
+    "date_found": "2026-12-28",
+    "is_new": true
+  },
+  {
+    "company": "Luxoft",
+    "title": "Software Developer in Test",
+    "link": "https://career.luxoft.com/jobs/software-developer-in-test-29533",
+    "date_found": "2026-12-28",
+    "is_new": true
+  },
+  {
+    "company": "Luxoft",
+    "title": "Software Developer in Test",
+    "link": "https://career.luxoft.com/jobs/software-developer-in-test-29530",
+    "date_found": "2026-12-28",
+    "is_new": true
+  },
+  {
+    "company": "Luxoft",
+    "title": "Murex Integration Lead Expert",
+    "link": "https://career.luxoft.com/jobs/murex-integration-lead-expert-29165",
+    "date_found": "2026-12-28",
+    "is_new": true
+  },
+  {
+    "company": "Luxoft",
+    "title": "Murex Senior BA",
+    "link": "https://career.luxoft.com/jobs/murex-senior-ba-29162",
+    "date_found": "2026-12-28",
+    "is_new": true
+  },
+  {
+    "company": "Luxoft",
+    "title": "Senior Hogan IDS Developer",
+    "link": "https://career.luxoft.com/jobs/senior-hogan-ids-developer-28769",
+    "date_found": "2026-12-28",
+    "is_new": true
+  },
+  {
+    "company": "Luxoft",
+    "title": "Senior DevOps Engineer",
+    "link": "https://career.luxoft.com/jobs/senior-devops-engineer-28753",
+    "date_found": "2026-12-28",
+    "is_new": true
+  },
+  {
+    "company": "Luxoft",
+    "title": "Junior Mechanical Design Engineer",
+    "link": "https://career.luxoft.com/jobs/junior-mechanical-design-engineer-28569",
+    "date_found": "2026-12-28",
+    "is_new": true
+  },
+  {
+    "company": "Luxoft",
+    "title": "Regular Mechanical Design Engineer",
+    "link": "https://career.luxoft.com/jobs/regular-mechanical-design-engineer-28539",
+    "date_found": "2026-12-28",
+    "is_new": true
+  },
+  {
+    "company": "Luxoft",
+    "title": "Regular Automotive Lighting Optical Design Engineer",
+    "link": "https://career.luxoft.com/jobs/regular-automotive-lighting-optical-design-engineer-28537",
+    "date_found": "2026-12-28",
+    "is_new": true
+  },
+  {
+    "company": "Luxoft",
+    "title": "Senior Automotive Lighting Optical Design Engineer",
+    "link": "https://career.luxoft.com/jobs/senior-automotive-lighting-optical-design-engineer-28535",
+    "date_found": "2026-12-28",
+    "is_new": true
+  },
+  {
+    "company": "Luxoft",
+    "title": "Senior Mechanical Design Engineer",
+    "link": "https://career.luxoft.com/jobs/senior-mechanical-design-engineer-28533",
+    "date_found": "2026-12-28",
+    "is_new": true
+  },
+  {
+    "company": "Luxoft",
+    "title": "Senior Backend Developer (Python/Docker)",
+    "link": "https://career.luxoft.com/jobs/senior-backend-developer-pythondocker-27139",
+    "date_found": "2026-12-28",
+    "is_new": true
+  },
+  {
     "company": "GDT",
     "title": "Cloud Transformation Architect",
-    "link": "https://gdt.wd1.myworkdayjobs.com/job/Remote-Texas/Cloud-Transformation-Architect_R-101932",
+    "link": "https://gdt.wd1.myworkdayjobs.com/GDT_Careers/job/Remote-Texas/Cloud-Transformation-Architect_R-101932",
     "date_found": "2026-12-07",
     "is_new": false
   },
   {
     "company": "GDT",
-    "title": "Sr Lifecycle Services Operations Manager",
-    "link": "https://gdt.wd1.myworkdayjobs.com/job/Remote-Massachusetts/Sr-Lifecycle-Services-Operations-Manager_R-101926",
-    "date_found": "2026-11-25",
-    "is_new": false
-  },
-  {
-    "company": "GDT",
     "title": "Principal Architect",
-    "link": "https://gdt.wd1.myworkdayjobs.com/job/Remote-California/Principal-Architect_R-101899",
+    "link": "https://gdt.wd1.myworkdayjobs.com/GDT_Careers/job/Remote-California/Principal-Architect_R-101899",
     "date_found": "2026-11-13",
     "is_new": false
   },
   {
     "company": "GDT",
     "title": "Account Manager",
-    "link": "https://gdt.wd1.myworkdayjobs.com/job/Remote-Texas/Account-Manager_R-101931",
-    "date_found": "2026-11-13",
-    "is_new": false
-  },
-  {
-    "company": "GDT",
-    "title": "Sr Lifecycle Services Operations Manager",
-    "link": "https://gdt.wd1.myworkdayjobs.com/job/Remote-North-Carolina/Sr-Lifecycle-Services-Operations-Manager_R-101926",
-    "date_found": "2026-11-13",
-    "is_new": false
-  },
-  {
-    "company": "GDT",
-    "title": "Account Manager",
-    "link": "https://gdt.wd1.myworkdayjobs.com/job/Remote-Arizona/Account-Manager_R-101912",
+    "link": "https://gdt.wd1.myworkdayjobs.com/GDT_Careers/job/Remote-Arizona/Account-Manager_R-101912",
     "date_found": "2026-11-13",
     "is_new": false
   },
   {
     "company": "GDT",
     "title": "Solutions Architect - Security",
-    "link": "https://gdt.wd1.myworkdayjobs.com/job/Remote-Texas/Solutions-Architect---Security_R-101909",
+    "link": "https://gdt.wd1.myworkdayjobs.com/GDT_Careers/job/Remote-Texas/Solutions-Architect---Security_R-101909",
     "date_found": "2026-11-13",
     "is_new": false
   },
   {
     "company": "GDT",
     "title": "Account Manager",
-    "link": "https://gdt.wd1.myworkdayjobs.com/job/Account-Manager_R-101894",
+    "link": "https://gdt.wd1.myworkdayjobs.com/GDT_Careers/job/Account-Manager_R-101894",
     "date_found": "2026-11-13",
     "is_new": false
   }
