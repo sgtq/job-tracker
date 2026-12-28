@@ -7,8 +7,9 @@ Scrapes company career pages into `jobs.json` and shows the results on a static 
 - `npm start`: run the scraper, which updates `public/jobs.json`
 - `npm run serve`: serve `public/` on port 8000
 - `npm run dev`: scrape, then serve
+- `npm test`: run every `*.test.js` file with Node's built-in test runner. Use `node --test <file>` for one file
 
-There are no tests or linter.
+Tests must never call the real career sites, so replace `axios.get` and `axios.post` with fakes. There is no linter.
 
 ## Layout
 
@@ -16,6 +17,7 @@ There are no tests or linter.
 - `src/scraper.js`: scraper, with one function per target type (`workday`, `globant`, `html`)
 - `public/`: frontend in plain ES modules, with no build step
 - `.claude/skills/`: skills for tickets, PRs, and releases
+- `.github/workflows/test.yml`: runs the tests on PRs into `develop` and `main`
 - `.github/workflows/scrape.yml`: scrapes and deploys on pushes to `main`, every two days, and from the site's Sync
   button
 
@@ -26,7 +28,8 @@ There are no tests or linter.
 - Scraper code goes in `src/`. New target sites and keywords go in `src/config.js`, not in the scraper.
 - In `public/js/`, `app.js` holds rendering and event handling, network requests go in `api.js`, and `localStorage`
   access goes in `storage.js`. `app.js` doesn't use `storage.js` yet, and the two use different keys.
-- Everything in `public/` is published with the site, so keep notes and private data out of it.
+- Everything in `public/` is published with the site, so keep notes and private data out of it. Test files are the
+  exception: the deploy removes `*.test.js` before publishing.
 
 ## Styling
 
