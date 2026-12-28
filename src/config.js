@@ -12,6 +12,14 @@ module.exports = {
             type: "globant",
             apiUrl: "https://career.globant.com/api/sap/job-requisition-v1",
         },
+        {
+            company: "Luxoft",
+            type: "html",
+            // The scraper reads one page only, and 60 is the most jobs the site offers per page.
+            url: "https://career.luxoft.com/jobs?keyword=&country[]=Mexico&perPage=60",
+            jobSelector: "a.jobs__list__job",
+            titleSelector: "h2",
+        },
     ],
     keywords: [
         "engineer",
@@ -31,6 +39,13 @@ module.exports = {
         "fullstack",
         "frontend",
         "backend",
+        "javascript",
+        "php",
+        "laravel",
+        "cakephp",
+        "nodejs",
+        "node",
+        "expressjs",
     ],
     dataFile: "./public/jobs.json",
 };

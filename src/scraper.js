@@ -54,6 +54,8 @@ function addJobIfNew(target, title, link, existingLinks, newJobsFound) {
 
 /**
  * Only for pages whose HTML already has the job links in it. Pages that load jobs with scripts need their own type.
+ * By default every link is checked and its whole text is the title. A target can narrow this with two CSS selectors:
+ * `jobSelector` for the job links, and `titleSelector` for the title inside each link.
  * @returns {Promise<void>}
  */
 async function scrapeHtmlSite(target, existingLinks, newJobsFound) {
@@ -64,9 +66,16 @@ async function scrapeHtmlSite(target, existingLinks, newJobsFound) {
     const res = await axios.get(target.url, { headers, timeout: 15000 });
     const $ = cheerio.load(res.data);
 
-    $("a").each((_, element) => {
+    const links = $(target.jobSelector || "a");
+    // Otherwise a site redesign would look the same as having no new jobs.
+    if (target.jobSelector && links.length === 0) {
+        console.warn(`No links match jobSelector "${target.jobSelector}" for ${target.company}`);
+    }
+
+    links.each((_, element) => {
         const a = $(element);
-        const title = a.text().replace(/\s+/g, " ").trim();
+        const titleElement = target.titleSelector ? a.find(target.titleSelector).first() : a;
+        const title = titleElement.text().replace(/\s+/g, " ").trim();
         let href = a.attr("href");
 
         if (!href) return;
