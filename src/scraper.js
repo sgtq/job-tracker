@@ -217,50 +217,51 @@ async function scrapeWorkdaySite(target, existingLinks, newJobsFound) {
     return { links: listedLinks, complete: total > 0 && listedLinks.size >= total };
 }
 
-// Stops the loop if the API ignores the page number and never returns an empty page.
-const GLOBANT_MAX_PAGES = 50;
-
 /**
- * Reads Globant's job API, the one its careers page calls from the browser, until a page comes back empty.
- * Its totalPages field is not trusted, because Globant's own page ignores it too.
+ * Reads every page of a SuccessFactors job search. `url` is the search page, which has the first jobs and the total.
+ * The rest come from the address that page calls when the visitor asks for more jobs.
  * @returns {Promise<Listing>}
  */
-async function scrapeGlobantSite(target, existingLinks, newJobsFound) {
-    const headers = {
-        "User-Agent": USER_AGENT,
-        "Content-Type": "application/json",
-        Accept: "application/json",
-    };
-    const { origin } = new URL(target.apiUrl);
+async function scrapeSuccessFactorsSite(target, existingLinks, newJobsFound) {
+    const { origin, search } = new URL(target.url);
+    const morePagesUrl = new URL(`/tile-search-results/${search}`, origin);
+
     const listedLinks = new Set();
-    let jobCount = 0;
-    let complete = false;
+    let pageUrl = target.url;
+    let total = 0;
+    let offset = 0;
+    do {
+        // No USER_AGENT here: Globant's site answers 403 to a script that says it is a browser.
+        const { data } = await axios.get(pageUrl, { timeout: 15000 });
+        const html = String(data);
+        // Only the search page has the total.
+        if (offset === 0) total = Number(html.match(/jobRecordsFound: parseInt\("(\d+)"\)/)?.[1]) || 0;
 
-    for (let page = 1; page <= GLOBANT_MAX_PAGES; page++) {
-        // "deparment" is misspelled in Globant's API too.
-        const payload = { page, q: "", country: "", deparment: "" };
-        const { data } = await axios.post(target.apiUrl, payload, { headers, timeout: 15000 });
-        if (data.error) throw new Error(`Globant API error: ${JSON.stringify(data.error)}`);
+        const $ = cheerio.load(html);
+        const tiles = $("li.job-tile");
+        const listedBefore = listedLinks.size;
+        tiles.each((_, element) => {
+            // Each tile repeats its link for phones, tablets, and desktops.
+            const a = $(element).find("a.jobTitle-link").first();
+            const title = a.text().replace(/\s+/g, " ").trim();
+            const href = a.attr("href");
+            if (!title || !href?.startsWith("/job/")) return;
 
-        const jobs = Array.isArray(data.jobRequisition) ? data.jobRequisition : [];
-        if (jobs.length === 0) {
-            complete = true;
-            break;
-        }
-        jobCount += jobs.length;
-
-        for (const job of jobs) {
-            const title = typeof job.jobTitle === "string" ? job.jobTitle.replace(/\s+/g, " ").trim() : "";
-            const id = ["string", "number"].includes(typeof job.jobReqId) ? String(job.jobReqId).trim() : "";
-            if (!title || !id) continue;
-            // The same address Globant's own pages use to open one job.
-            const link = `${origin}/?id=${encodeURIComponent(id)}`;
+            const link = `${origin}${href}`;
             listedLinks.add(link);
             addJobIfNew(target, title, link, existingLinks, newJobsFound);
-        }
-    }
-    console.log(`Found ${jobCount} postings from Globant.`);
-    return { links: listedLinks, complete };
+        });
+
+        // Also stops the loop if the site ignores startrow and keeps sending the same jobs.
+        if (listedLinks.size === listedBefore) break;
+        offset += tiles.length;
+        morePagesUrl.searchParams.set("startrow", offset);
+        pageUrl = morePagesUrl.href;
+    } while (total === 0 || offset < total);
+
+    if (total === 0) console.warn(`No job total found for ${target.company}, so its closed jobs are kept.`);
+    console.log(`Found ${listedLinks.size} postings from SuccessFactors.`);
+    return { links: listedLinks, complete: total > 0 && listedLinks.size >= total };
 }
 
 /**
@@ -290,7 +291,7 @@ function removeClosedJobs(jobs, listings) {
  */
 async function scrapeTarget(target, existingLinks, newJobsFound) {
     if (target.type === "workday") return scrapeWorkdaySite(target, existingLinks, newJobsFound);
-    if (target.type === "globant") return scrapeGlobantSite(target, existingLinks, newJobsFound);
+    if (target.type === "successfactors") return scrapeSuccessFactorsSite(target, existingLinks, newJobsFound);
     if (target.type === "html") return scrapeHtmlSite(target, existingLinks, newJobsFound);
     throw new Error(`Unknown scraper type "${target.type}"`);
 }

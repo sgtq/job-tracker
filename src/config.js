@@ -9,8 +9,9 @@ module.exports = {
         },
         {
             company: "Globant",
-            type: "globant",
-            apiUrl: "https://career.globant.com/api/sap/job-requisition-v1",
+            type: "successfactors",
+            // The main careers page, www.globant.com, blocks scripts.
+            url: "https://career-legacy.globant.com/search/?q=&locationsearch=Mexico",
         },
         {
             company: "Luxoft",
