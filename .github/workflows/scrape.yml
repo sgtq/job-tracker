@@ -69,6 +69,10 @@ jobs:
           git diff --staged --quiet || git commit -m "chore: update scraped jobs"
           git push
 
+      # Tests sit next to the code they cover, and everything in public/ is published.
+      - name: Remove test files from the site
+        run: find public -type f -name '*.test.js' -delete
+
       - name: Setup Pages
         uses: actions/configure-pages@v5
 

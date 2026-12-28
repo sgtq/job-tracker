@@ -23,10 +23,15 @@ function getTargets() {
     return defaultTargets;
 }
 
-function loadExistingJobs() {
-    if (fs.existsSync(resolvedDataPath)) {
+/**
+ * Reads the saved jobs.
+ * @param {string} dataPath
+ * @returns {object[]} Empty when the file is missing or is not valid JSON.
+ */
+function loadExistingJobs(dataPath) {
+    if (fs.existsSync(dataPath)) {
         try {
-            return JSON.parse(fs.readFileSync(resolvedDataPath, "utf-8"));
+            return JSON.parse(fs.readFileSync(dataPath, "utf-8"));
         } catch (e) {
             console.error("Error parsing existing jobs.json, starting fresh:", e.message);
         }
@@ -292,11 +297,13 @@ async function scrapeTarget(target, existingLinks, newJobsFound) {
 
 /**
  * Fixes saved Workday links, scrapes every target, removes closed jobs, and saves the new jobs in front of the rest.
+ * @param {object} [options]
+ * @param {object[]} [options.targets] The sites to scrape.
+ * @param {string} [options.dataPath] The file that holds the saved jobs.
  * @returns {Promise<void>}
  */
-async function runScraper() {
-    const targets = getTargets();
-    const { jobs: existingJobs, fixed, removed } = fixWorkdayLinks(loadExistingJobs(), targets);
+async function runScraper({ targets = getTargets(), dataPath = resolvedDataPath } = {}) {
+    const { jobs: existingJobs, fixed, removed } = fixWorkdayLinks(loadExistingJobs(dataPath), targets);
     if (fixed > 0 || removed > 0) {
         console.log(`Fixed ${fixed} saved Workday links and removed ${removed} duplicate jobs.`);
     }
@@ -328,12 +335,12 @@ async function runScraper() {
 
     if (newJobsFound.length > 0 || fixed > 0 || removed > 0 || closed > 0) {
         const updatedJobs = [...newJobsFound, ...openJobs];
-        fs.mkdirSync(path.dirname(resolvedDataPath), { recursive: true });
-        fs.writeFileSync(resolvedDataPath, JSON.stringify(updatedJobs, null, 2), "utf-8");
+        fs.mkdirSync(path.dirname(dataPath), { recursive: true });
+        fs.writeFileSync(dataPath, JSON.stringify(updatedJobs, null, 2), "utf-8");
     }
 }
 
 // Only scrapes when run as a script, so the helpers can be loaded on their own.
 if (require.main === module) runScraper();
 
-module.exports = { workdaySiteUrl, fixWorkdayLinks, removeClosedJobs };
+module.exports = { runScraper, workdaySiteUrl, fixWorkdayLinks, removeClosedJobs };
