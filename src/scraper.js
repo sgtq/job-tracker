@@ -53,10 +53,18 @@ function addJobIfNew(target, title, link, existingLinks, newJobsFound) {
 }
 
 /**
+ * What a company's site lists, used to find saved jobs that have closed.
+ * @typedef {object} Listing
+ * @property {Set<string>} links Links of all the jobs listed, including those that match no keyword.
+ * @property {boolean} complete False when some jobs may be missing, so a job that is not in `links` may still be open.
+ */
+
+/**
  * Only for pages whose HTML already has the job links in it. Pages that load jobs with scripts need their own type.
  * By default every link is checked and its whole text is the title. A target can narrow this with two CSS selectors:
- * `jobSelector` for the job links, and `titleSelector` for the title inside each link.
- * @returns {Promise<void>}
+ * `jobSelector` for the job links, and `titleSelector` for the title inside each link. `maxJobs` is the most jobs the
+ * page can show: a page that full may leave some out.
+ * @returns {Promise<Listing>} Never complete without a `jobSelector`, because menu links can't be told from jobs.
  */
 async function scrapeHtmlSite(target, existingLinks, newJobsFound) {
     const headers = {
@@ -72,6 +80,7 @@ async function scrapeHtmlSite(target, existingLinks, newJobsFound) {
         console.warn(`No links match jobSelector "${target.jobSelector}" for ${target.company}`);
     }
 
+    const listedLinks = new Set();
     links.each((_, element) => {
         const a = $(element);
         const titleElement = target.titleSelector ? a.find(target.titleSelector).first() : a;
@@ -85,9 +94,14 @@ async function scrapeHtmlSite(target, existingLinks, newJobsFound) {
             href = `${urlObj.protocol}//${urlObj.host}${href}`;
         }
 
+        listedLinks.add(href);
+
         // Only the text is matched: a site like career.example.com would put "career" in every link address.
         if (title.length > 4) addJobIfNew(target, title, href, existingLinks, newJobsFound);
     });
+
+    const isFull = Boolean(target.maxJobs) && links.length >= target.maxJobs;
+    return { links: listedLinks, complete: Boolean(target.jobSelector) && !isFull };
 }
 
 /**
@@ -156,9 +170,12 @@ function fixWorkdayLinks(jobs, targets) {
     return { jobs: uniqueJobs, fixed, removed: fixedJobs.length - uniqueJobs.length };
 }
 
+// Workday answers with an error when asked for more than 20 jobs at a time.
+const WORKDAY_PAGE_SIZE = 20;
+
 /**
- * Reads the first page of a Workday jobs API.
- * @returns {Promise<void>}
+ * Reads every page of a Workday jobs API.
+ * @returns {Promise<Listing>}
  */
 async function scrapeWorkdaySite(target, existingLinks, newJobsFound) {
     // Before the request, so a bad apiUrl fails without calling the site.
@@ -169,22 +186,30 @@ async function scrapeWorkdaySite(target, existingLinks, newJobsFound) {
         Accept: "application/json",
     };
 
-    const payload = {
-        appliedFacets: {},
-        limit: 20,
-        offset: 0,
-        searchText: "",
-    };
+    const listedLinks = new Set();
+    let total = 0;
+    let offset = 0;
+    do {
+        const payload = { appliedFacets: {}, limit: WORKDAY_PAGE_SIZE, offset, searchText: "" };
+        const { data } = await axios.post(target.apiUrl, payload, { headers, timeout: 15000 });
+        // Only the first page is trusted for the total, because some Workday sites send 0 on the others.
+        if (offset === 0) total = Number(data.total) || 0;
 
-    const response = await axios.post(target.apiUrl, payload, { headers, timeout: 15000 });
-    const jobPostings = response.data.jobPostings || [];
-    console.log(`Found ${jobPostings.length} postings from Workday.`);
+        const jobPostings = Array.isArray(data.jobPostings) ? data.jobPostings : [];
+        if (jobPostings.length === 0) break;
 
-    for (const job of jobPostings) {
-        if (typeof job.title !== "string" || typeof job.externalPath !== "string") continue;
-        if (!job.externalPath.startsWith("/")) continue;
-        addJobIfNew(target, job.title, `${siteUrl}${job.externalPath}`, existingLinks, newJobsFound);
-    }
+        for (const job of jobPostings) {
+            if (typeof job.title !== "string" || typeof job.externalPath !== "string") continue;
+            if (!job.externalPath.startsWith("/")) continue;
+            const link = `${siteUrl}${job.externalPath}`;
+            listedLinks.add(link);
+            addJobIfNew(target, job.title, link, existingLinks, newJobsFound);
+        }
+        offset += WORKDAY_PAGE_SIZE;
+    } while (offset < total);
+
+    console.log(`Found ${listedLinks.size} postings from Workday.`);
+    return { links: listedLinks, complete: total > 0 && listedLinks.size >= total };
 }
 
 // Stops the loop if the API ignores the page number and never returns an empty page.
@@ -193,7 +218,7 @@ const GLOBANT_MAX_PAGES = 50;
 /**
  * Reads Globant's job API, the one its careers page calls from the browser, until a page comes back empty.
  * Its totalPages field is not trusted, because Globant's own page ignores it too.
- * @returns {Promise<void>}
+ * @returns {Promise<Listing>}
  */
 async function scrapeGlobantSite(target, existingLinks, newJobsFound) {
     const headers = {
@@ -202,7 +227,9 @@ async function scrapeGlobantSite(target, existingLinks, newJobsFound) {
         Accept: "application/json",
     };
     const { origin } = new URL(target.apiUrl);
+    const listedLinks = new Set();
     let jobCount = 0;
+    let complete = false;
 
     for (let page = 1; page <= GLOBANT_MAX_PAGES; page++) {
         // "deparment" is misspelled in Globant's API too.
@@ -211,7 +238,10 @@ async function scrapeGlobantSite(target, existingLinks, newJobsFound) {
         if (data.error) throw new Error(`Globant API error: ${JSON.stringify(data.error)}`);
 
         const jobs = Array.isArray(data.jobRequisition) ? data.jobRequisition : [];
-        if (jobs.length === 0) break;
+        if (jobs.length === 0) {
+            complete = true;
+            break;
+        }
         jobCount += jobs.length;
 
         for (const job of jobs) {
@@ -219,14 +249,49 @@ async function scrapeGlobantSite(target, existingLinks, newJobsFound) {
             const id = ["string", "number"].includes(typeof job.jobReqId) ? String(job.jobReqId).trim() : "";
             if (!title || !id) continue;
             // The same address Globant's own pages use to open one job.
-            addJobIfNew(target, title, `${origin}/?id=${encodeURIComponent(id)}`, existingLinks, newJobsFound);
+            const link = `${origin}/?id=${encodeURIComponent(id)}`;
+            listedLinks.add(link);
+            addJobIfNew(target, title, link, existingLinks, newJobsFound);
         }
     }
     console.log(`Found ${jobCount} postings from Globant.`);
+    return { links: listedLinks, complete };
 }
 
 /**
- * Fixes saved Workday links, scrapes every target, and saves the new jobs in front of the saved ones.
+ * Drops the saved jobs that their company no longer lists. A company keeps all its jobs unless every one of its targets
+ * gave a complete list with at least one job, because an empty list is more likely a broken page than no openings.
+ * @param {object[]} jobs The saved jobs.
+ * @param {(Listing & { company: string })[]} listings One for each target, also for the ones that failed.
+ * @returns {object[]} The jobs to keep. Jobs from companies without a listing are always kept.
+ */
+function removeClosedJobs(jobs, listings) {
+    const listingsByCompany = new Map();
+    for (const listing of listings) {
+        listingsByCompany.set(listing.company, [...(listingsByCompany.get(listing.company) || []), listing]);
+    }
+
+    return jobs.filter((job) => {
+        const companyListings = listingsByCompany.get(job.company);
+        if (!companyListings) return true;
+        if (companyListings.some(({ links, complete }) => !complete || links.size === 0)) return true;
+        return companyListings.some(({ links }) => links.has(job.link));
+    });
+}
+
+/**
+ * Reads one target with the scraper for its type.
+ * @returns {Promise<Listing>}
+ */
+async function scrapeTarget(target, existingLinks, newJobsFound) {
+    if (target.type === "workday") return scrapeWorkdaySite(target, existingLinks, newJobsFound);
+    if (target.type === "globant") return scrapeGlobantSite(target, existingLinks, newJobsFound);
+    if (target.type === "html") return scrapeHtmlSite(target, existingLinks, newJobsFound);
+    throw new Error(`Unknown scraper type "${target.type}"`);
+}
+
+/**
+ * Fixes saved Workday links, scrapes every target, removes closed jobs, and saves the new jobs in front of the rest.
  * @returns {Promise<void>}
  */
 async function runScraper() {
@@ -237,33 +302,32 @@ async function runScraper() {
     }
     const existingLinks = new Set(existingJobs.map((job) => job.link));
     const newJobsFound = [];
+    const listings = [];
 
     for (const target of targets) {
+        let listing = { links: new Set(), complete: false };
         try {
             console.log(`Processing ${target.company} (${target.type})...`);
-            if (target.type === "workday") {
-                await scrapeWorkdaySite(target, existingLinks, newJobsFound);
-            } else if (target.type === "globant") {
-                await scrapeGlobantSite(target, existingLinks, newJobsFound);
-            } else if (target.type === "html") {
-                await scrapeHtmlSite(target, existingLinks, newJobsFound);
-            } else {
-                console.warn(`Unknown scraper type "${target.type}" for ${target.company}`);
-            }
+            listing = await scrapeTarget(target, existingLinks, newJobsFound);
         } catch (e) {
             console.error(`Error scraping ${target.company}: ${e.message}`);
         }
+        listings.push({ company: target.company, ...listing });
     }
 
+    const openJobs = removeClosedJobs(existingJobs, listings);
+    const closed = existingJobs.length - openJobs.length;
+    if (closed > 0) console.log(`Removed ${closed} saved jobs that are no longer listed.`);
+
     if (newJobsFound.length > 0) {
-        existingJobs.forEach((job) => (job.is_new = false));
+        openJobs.forEach((job) => (job.is_new = false));
         console.log(`Success: Added ${newJobsFound.length} new jobs.`);
     } else {
         console.log("No new jobs found across targets.");
     }
 
-    if (newJobsFound.length > 0 || fixed > 0 || removed > 0) {
-        const updatedJobs = [...newJobsFound, ...existingJobs];
+    if (newJobsFound.length > 0 || fixed > 0 || removed > 0 || closed > 0) {
+        const updatedJobs = [...newJobsFound, ...openJobs];
         fs.mkdirSync(path.dirname(resolvedDataPath), { recursive: true });
         fs.writeFileSync(resolvedDataPath, JSON.stringify(updatedJobs, null, 2), "utf-8");
     }
@@ -272,4 +336,4 @@ async function runScraper() {
 // Only scrapes when run as a script, so the helpers can be loaded on their own.
 if (require.main === module) runScraper();
 
-module.exports = { workdaySiteUrl, fixWorkdayLinks };
+module.exports = { workdaySiteUrl, fixWorkdayLinks, removeClosedJobs };
