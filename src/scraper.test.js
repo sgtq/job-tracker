@@ -9,6 +9,12 @@ const { runScraper } = require("./scraper");
 
 const ACME = { company: "Acme", type: "html", url: "https://acme.test/jobs", jobSelector: "a.job" };
 const GLOBEX = { company: "Globex", type: "html", url: "https://globex.test/jobs", jobSelector: "a.job" };
+const INITECH = {
+    company: "Initech",
+    type: "successfactors",
+    url: "https://initech.test/search/?q=&locationsearch=Mexico",
+};
+const INITECH_MORE_JOBS = "https://initech.test/tile-search-results/?q=&locationsearch=Mexico&startrow=";
 
 let tempDir;
 let dataPath;
@@ -23,6 +29,21 @@ function jobPage(jobs) {
     return Object.entries(jobs)
         .map(([link, title]) => `<a class="job" href="${link}">${title}</a>`)
         .join("");
+}
+
+/**
+ * Builds a page of SuccessFactors job tiles, with each link repeated as the real site does.
+ * @param {Record<string, string>} jobs Job titles by link.
+ * @param {number} [total] The job total, which only the search page has.
+ * @returns {string}
+ */
+function tilePage(jobs, total) {
+    const tiles = Object.entries(jobs).map(([link, title]) => {
+        const a = `<a class="jobTitle-link" href="${link}">\n ${title}\n</a>`;
+        return `<li class="job-tile">${a}${a}${a}</li>`;
+    });
+    const script = total === undefined ? "" : `<script>x({ jobRecordsFound: parseInt("${total}") });</script>`;
+    return `<a href="/search/">Search jobs</a><ul>${tiles.join("")}</ul>${script}`;
 }
 
 /**
@@ -157,4 +178,87 @@ test("a target with an unknown type does not stop the others", async () => {
     await runScraper({ targets: [{ company: "Acme", type: "none" }, GLOBEX], dataPath });
 
     assert.equal(readJobs().length, 1);
+});
+
+test("reads every page of a SuccessFactors site and adds each job once", async () => {
+    pages[INITECH.url] = tilePage({ "/job/A/1/": "PHP Developer", "/job/B/2/": "Truck Driver" }, 3);
+    pages[`${INITECH_MORE_JOBS}2`] = tilePage({ "/job/C-%28AWS%29/3/": "Node Developer" });
+
+    await runScraper({ targets: [INITECH], dataPath });
+
+    assert.deepEqual(
+        readJobs().map(({ title, link }) => [title, link]),
+        [
+            ["PHP Developer", "https://initech.test/job/A/1/"],
+            ["Node Developer", "https://initech.test/job/C-%28AWS%29/3/"],
+        ],
+    );
+    // It stops at the total, without asking for an empty page.
+    assert.equal(axios.get.mock.callCount(), 2);
+    // Globant's site refuses scripts that say they are a browser.
+    for (const { arguments: [, options] } of axios.get.mock.calls) {
+        assert.equal(options.headers?.["User-Agent"], undefined);
+    }
+});
+
+test("removes a closed SuccessFactors job when the list is complete", async () => {
+    saveJobs([
+        savedJob("Initech", "PHP Developer", "https://initech.test/job/A/1/"),
+        savedJob("Initech", "Old Developer", "https://old.initech.test/job/9"),
+    ]);
+    pages[INITECH.url] = tilePage({ "/job/A/1/": "PHP Developer" }, 1);
+
+    await runScraper({ targets: [INITECH], dataPath });
+
+    assert.deepEqual(
+        readJobs().map((job) => job.link),
+        ["https://initech.test/job/A/1/"],
+    );
+});
+
+// Each case adds job 1 and must keep the saved job 9, because the list may be missing jobs.
+const firstJob = { "/job/A/1/": "PHP Developer" };
+const incompleteLists = {
+    "a later page is empty": { first: tilePage(firstJob, 2), second: tilePage({}) },
+    "a later page repeats the first": { first: tilePage(firstJob, 2), second: tilePage(firstJob) },
+    "a later page fails": { first: tilePage(firstJob, 2) },
+    "the total is missing": { first: tilePage(firstJob), second: tilePage({}) },
+};
+for (const [reason, { first, second }] of Object.entries(incompleteLists)) {
+    test(`keeps saved SuccessFactors jobs when ${reason}`, async () => {
+        saveJobs([savedJob("Initech", "Node Developer", "https://initech.test/job/Z/9/")]);
+        pages[INITECH.url] = first;
+        if (second !== undefined) pages[`${INITECH_MORE_JOBS}1`] = second;
+
+        await runScraper({ targets: [INITECH], dataPath });
+
+        assert.deepEqual(
+            readJobs().map((job) => job.link),
+            ["https://initech.test/job/A/1/", "https://initech.test/job/Z/9/"],
+        );
+    });
+}
+
+test("keeps saved SuccessFactors jobs when the site lists none", async () => {
+    saveJobs([savedJob("Initech", "Node Developer", "https://initech.test/job/Z/9/")]);
+    const before = fs.readFileSync(dataPath, "utf-8");
+    pages[INITECH.url] = tilePage({}, 0);
+
+    await runScraper({ targets: [INITECH], dataPath });
+
+    assert.equal(fs.readFileSync(dataPath, "utf-8"), before);
+});
+
+test("skips SuccessFactors tiles without a title or a job link", async () => {
+    pages[INITECH.url] = tilePage(
+        { "/job/A/1/": " ", "javascript:alert(1)": "PHP Developer", "/job/C/3/": "Node Developer" },
+        3,
+    );
+
+    await runScraper({ targets: [INITECH], dataPath });
+
+    assert.deepEqual(
+        readJobs().map((job) => job.link),
+        ["https://initech.test/job/C/3/"],
+    );
 });

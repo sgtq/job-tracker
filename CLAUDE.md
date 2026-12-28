@@ -14,7 +14,7 @@ Tests must never call the real career sites, so replace `axios.get` and `axios.p
 ## Layout
 
 - `src/config.js`: target sites and title keywords
-- `src/scraper.js`: scraper, with one function per target type (`workday`, `globant`, `html`)
+- `src/scraper.js`: scraper, with one function per target type (`workday`, `successfactors`, `html`)
 - `public/`: frontend in plain ES modules, with no build step
 - `.claude/skills/`: skills for tickets, PRs, and releases
 - `.github/workflows/test.yml`: runs the tests on PRs into `develop` and `main`
