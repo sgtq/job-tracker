@@ -19,6 +19,7 @@ module.exports = {
             url: "https://career.luxoft.com/jobs?keyword=&country[]=Mexico&perPage=60",
             jobSelector: "a.jobs__list__job",
             titleSelector: "h2",
+            maxJobs: 60,
         },
     ],
     keywords: [
